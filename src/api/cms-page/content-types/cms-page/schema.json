@@ -16,6 +16,10 @@
       "type": "string",
       "required": true
     },
+    "description": {
+      "type": "text",
+      "maxLength": 320
+    },
     "section": {
       "type": "enumeration",
       "required": true,
