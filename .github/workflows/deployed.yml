@@ -1,0 +1,71 @@
+name: Deployed
+
+# Strapi Cloud deploys every push to main and reports nothing back here. This asks the live server
+# which source it runs until that is the pushed commit, and records the result as a GitHub
+# deployment: the commit and its pull request show "production", with a link to Strapi Cloud.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: deployed
+  cancel-in-progress: true
+
+env:
+  # Set the repository variable STRAPI_URL to ask another address (no trailing slash).
+  STRAPI_URL: ${{ vars.STRAPI_URL || 'https://content.apps.ezcontacts.com' }}
+  STRAPI_CLOUD_DEPLOYMENTS: https://cloud.strapi.io/projects/headless-content-df07b34228/production/deployments
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  live:
+    name: Live on Strapi Cloud
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Record the deployment as started
+        id: record
+        run: |
+          id="$(gh api "repos/$GITHUB_REPOSITORY/deployments" --method POST \
+            -f ref="$GITHUB_SHA" -f environment=production -f description="Strapi Cloud" \
+            -F auto_merge=false -F production_environment=true -f 'required_contexts[]' --jq .id)"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --method POST \
+            -f state=in_progress -f log_url="$STRAPI_CLOUD_DEPLOYMENTS" \
+            -f description="Strapi Cloud is building this commit" > /dev/null
+
+      - name: Wait until the server runs this commit
+        run: |
+          expected="$(node src/utils/source-fingerprint.js)"
+          echo "This commit: $expected"
+          echo "Strapi Cloud: $STRAPI_CLOUD_DEPLOYMENTS"
+          for attempt in $(seq 1 40); do
+            answer="$(curl --silent --show-error --max-time 20 "$STRAPI_URL/api/build-info" || true)"
+            live="$(printf '%s' "$answer" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{process.stdout.write(String(JSON.parse(s).fingerprint||''))}catch{}})")"
+            echo "Attempt $attempt: the server runs '${live:-no answer}'"
+            if [ "$live" = "$expected" ]; then
+              echo "### Live on Strapi Cloud: \`$expected\` ([deployments]($STRAPI_CLOUD_DEPLOYMENTS))" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "### Not live after 20 minutes. The server runs \`${live:-no answer}\`, this commit is \`$expected\`. See the [deployment in Strapi Cloud]($STRAPI_CLOUD_DEPLOYMENTS)." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+
+      - name: Record the result
+        if: always() && steps.record.outputs.id
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/deployments/${{ steps.record.outputs.id }}/statuses" --method POST \
+            -f state="${{ job.status == 'success' && 'success' || (job.status == 'cancelled' && 'inactive' || 'failure') }}" \
+            -f log_url="$STRAPI_CLOUD_DEPLOYMENTS" -f environment_url="$STRAPI_URL/admin" > /dev/null

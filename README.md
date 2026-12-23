@@ -1,5 +1,9 @@
 # Getting started with Strapi
 
+[![Deployed](https://github.com/useyewear/headless-content/actions/workflows/deployed.yml/badge.svg?branch=main)](https://github.com/useyewear/headless-content/actions/workflows/deployed.yml)
+
+Strapi Cloud deploys every push to `main`. The **Deployed** check on a commit turns green once the live server runs it (`.github/workflows/deployed.yml` asks `/api/build-info`).
+
 Strapi comes with a full featured [Command Line Interface](https://docs.strapi.io/dev-docs/cli) (CLI) which lets you scaffold and manage your project in seconds.
 
 ### `develop`
