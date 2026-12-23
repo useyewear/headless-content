@@ -5,7 +5,7 @@
     "singularName": "cms-page-style",
     "pluralName": "cms-page-styles",
     "displayName": "CMS Page Style",
-    "description": "The look every CMS Page shares. Colours and fonts set on single pieces of text in a page's editor come on top of it, unless overrideEditorStyles is on."
+    "description": "The look every CMS Page shares. A page's own Style fields come on top of it, unless overridePageStyles is on; colours and fonts set on single pieces of text in an editor come on top too, unless overrideEditorStyles is on."
   },
   "options": {
     "draftAndPublish": false
@@ -18,8 +18,41 @@
     },
     "accordionStyle": {
       "type": "enumeration",
-      "enum": ["cards", "lines"],
+      "enum": [
+        "cards",
+        "lines"
+      ],
       "default": "cards"
+    },
+    "accordionMarker": {
+      "type": "enumeration",
+      "enum": [
+        "caret",
+        "plus"
+      ],
+      "default": "caret"
+    },
+    "accordionStart": {
+      "type": "enumeration",
+      "enum": [
+        "collapsed",
+        "asWritten"
+      ],
+      "default": "collapsed"
+    },
+    "contentWidth": {
+      "type": "enumeration",
+      "enum": [
+        "full",
+        "threeQuarters",
+        "twoThirds",
+        "half"
+      ],
+      "default": "threeQuarters"
+    },
+    "overridePageStyles": {
+      "type": "boolean",
+      "default": false
     },
     "overrideEditorStyles": {
       "type": "boolean",

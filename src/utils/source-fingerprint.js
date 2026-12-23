@@ -1,8 +1,7 @@
 'use strict';
 
 /**
- * A fingerprint of the source a Strapi server runs: every file under src/ and config/, plus
- * package.json. The running server answers with it at /api/build-info and the "Deployed" GitHub
+ * A fingerprint of the source a Strapi server runs: every file under src/. The running server answers with it at /api/build-info and the "Deployed" GitHub
  * workflow works it out from the repository, so a match means the push is live.
  *
  *   node src/utils/source-fingerprint.js   prints the fingerprint of this checkout
@@ -12,8 +11,10 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-const FOLDERS = ['src', 'config'];
-const FILES = ['package.json'];
+// src/ only: Strapi Cloud rewrites config/ and package.json on its side, so they never match the
+// repository (measured 2026-12-23). A push that changes only those two shows as live at once.
+const FOLDERS = ['src'];
+const FILES = [];
 
 const filesUnder = (root, folder) => {
   const found = [];
