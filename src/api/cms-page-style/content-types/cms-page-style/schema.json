@@ -1,0 +1,29 @@
+{
+  "kind": "singleType",
+  "collectionName": "cms_page_styles",
+  "info": {
+    "singularName": "cms-page-style",
+    "pluralName": "cms-page-styles",
+    "displayName": "CMS Page Style",
+    "description": "The look every CMS Page shares. Colours and fonts set on single pieces of text in a page's editor come on top of it, unless overrideEditorStyles is on."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "accentColor": {
+      "type": "string",
+      "regex": "^#[0-9a-fA-F]{6}$"
+    },
+    "accordionStyle": {
+      "type": "enumeration",
+      "enum": ["cards", "lines"],
+      "default": "cards"
+    },
+    "overrideEditorStyles": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}
