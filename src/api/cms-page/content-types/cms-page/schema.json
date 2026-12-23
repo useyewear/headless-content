@@ -5,7 +5,7 @@
     "singularName": "cms-page",
     "pluralName": "cms-pages",
     "displayName": "CMS Page",
-    "description": "Free-form page at /<section>/<slug>. Leave the slug empty for the section's own page (/blog)."
+    "description": "Free-form page at <prefix><slug>, e.g. /content/ + faq. Leave the slug empty for the prefix's own page (/content)."
   },
   "options": {
     "draftAndPublish": true
@@ -20,9 +20,14 @@
       "type": "text",
       "maxLength": 320
     },
+    "prefix": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::content-prefix.content-prefix",
+      "inversedBy": "pages"
+    },
     "section": {
       "type": "enumeration",
-      "required": true,
       "enum": [
         "content",
         "policies",

@@ -40,8 +40,30 @@ const sourceFingerprint = (root) => {
   return hash.digest('hex').slice(0, 16);
 };
 
-module.exports = { sourceFingerprint };
+/**
+ * One short fingerprint per part (each entry directly under src/, config/ as a whole, package.json),
+ * so a mismatch between a checkout and the running server names the part that differs.
+ */
+const sourceParts = (root) => {
+  const parts = {};
+  [...FOLDERS.flatMap((folder) => filesUnder(root, folder)), ...FILES].forEach((file) => {
+    const [top, second] = file.split('/');
+    const part = top === 'src' ? `src/${second}` : top;
+    const text = fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
+    (parts[part] ||= crypto.createHash('sha256')).update(`${file}\n${text}\n`);
+  });
+  return Object.fromEntries(
+    Object.entries(parts).map(([part, hash]) => [part, hash.digest('hex').slice(0, 8)])
+  );
+};
+
+module.exports = { sourceFingerprint, sourceParts };
 
 if (require.main === module) {
-  process.stdout.write(`${sourceFingerprint(path.resolve(__dirname, '..', '..'))}\n`);
+  const root = path.resolve(__dirname, '..', '..');
+  process.stdout.write(
+    process.argv.includes('--parts')
+      ? `${JSON.stringify(sourceParts(root))}\n`
+      : `${sourceFingerprint(root)}\n`
+  );
 }

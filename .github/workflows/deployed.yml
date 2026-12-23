@@ -49,6 +49,7 @@ jobs:
         run: |
           expected="$(node src/utils/source-fingerprint.js)"
           echo "This commit: $expected"
+          echo "Parts of this commit: $(node src/utils/source-fingerprint.js --parts)"
           echo "Strapi Cloud: $STRAPI_CLOUD_DEPLOYMENTS"
           for attempt in $(seq 1 40); do
             answer="$(curl --silent --show-error --max-time 20 "$STRAPI_URL/api/build-info" || true)"
@@ -60,6 +61,7 @@ jobs:
             fi
             sleep 30
           done
+          echo "Parts on the server: $(printf '%s' "$answer" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{process.stdout.write(JSON.stringify(JSON.parse(s).parts||null))}catch{}})")"
           echo "### Not live after 20 minutes. The server runs \`${live:-no answer}\`, this commit is \`$expected\`. See the [deployment in Strapi Cloud]($STRAPI_CLOUD_DEPLOYMENTS)." >> "$GITHUB_STEP_SUMMARY"
           exit 1
 
