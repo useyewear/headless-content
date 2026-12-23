@@ -43,7 +43,7 @@ module.exports = ({ env }) => ({
         const secret = env('PREVIEW_SECRET');
         if (uid !== CMS_PAGE_UID || !secret) return null;
 
-        const origin = env('PREVIEW_ORIGIN', 'https://staging.ezcontacts.com').replace(/\/+$/, '');
+        const origin = env('PREVIEW_ORIGIN', 'https://staging.ezcontacts.com/p/cf').replace(/\/+$/, '');
         if (!PREVIEW_ORIGINS.some((allowed) => origin === allowed || origin.startsWith(`${allowed}/`))) {
           return null;
         }
@@ -52,9 +52,12 @@ module.exports = ({ env }) => ({
           documentId,
           status: 'draft',
           fields: ['section', 'slug'],
+          populate: { prefix: { fields: ['path'] } },
         });
-        const segments = [entry?.section, ...String(entry?.slug ?? '').split('/')].filter(Boolean);
-        if (!entry?.section || !segments.every((segment) => PATH_SEGMENT.test(segment))) return null;
+        // The chosen Content Prefix (/content/) decides; `section` is what older entries still carry.
+        const first = String(entry?.prefix?.path ?? '').replace(/\//g, '') || entry?.section;
+        const segments = [first, ...String(entry?.slug ?? '').split('/')].filter(Boolean);
+        if (!first || !segments.every((segment) => PATH_SEGMENT.test(segment))) return null;
         const path = segments.join('/');
 
         // The Published tab shows the page as visitors get it.
