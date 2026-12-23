@@ -598,6 +598,10 @@ export interface ApiCmsPageCmsPage extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    description: Schema.Attribute.Text &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 320;
+      }>;
     enabled: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
     footer: Schema.Attribute.Enumeration<['site', 'none']> &
       Schema.Attribute.Required &
