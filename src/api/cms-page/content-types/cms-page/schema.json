@@ -67,14 +67,21 @@
       "type": "boolean",
       "default": true
     },
-    "publishTo": {
-      "type": "enumeration",
-      "enum": [
-        "everywhere",
-        "testSites",
-        "stagingAndDev"
-      ],
-      "default": "everywhere"
+    "onDev": {
+      "type": "boolean",
+      "default": true
+    },
+    "onStaging": {
+      "type": "boolean",
+      "default": true
+    },
+    "onPreprod": {
+      "type": "boolean",
+      "default": true
+    },
+    "onProduction": {
+      "type": "boolean",
+      "default": true
     },
     "style": {
       "type": "component",

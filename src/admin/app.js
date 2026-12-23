@@ -3,7 +3,8 @@ import {
   defaultMarkdownPreset,
   setPluginConfig,
 } from '@_sh/strapi-plugin-ckeditor';
-import { getFetchClient } from '@strapi/strapi/admin';
+import { getFetchClient, useForm } from '@strapi/strapi/admin';
+import * as React from 'react';
 
 /**
  * How the storefront draws the markup a CMS Page may hold beyond plain text, so the editor shows it
@@ -98,6 +99,73 @@ const CMS_PAGE_STYLES = `
   }
 `;
 
+/**
+ * "Publish to…" beside Publish on a CMS Page: a tick-box per environment the published page is
+ * served on (the entry's onDev, onStaging, onPreprod and onProduction fields). Apply writes the
+ * choice into the open form, exactly as ticking the fields would; Save or Publish then stores it.
+ * It never calls the server itself.
+ */
+const CMS_PAGE_UID = 'api::cms-page.cms-page';
+const PUBLISH_ENVIRONMENTS = [
+  ['onDev', 'Dev'],
+  ['onStaging', 'Staging'],
+  ['onPreprod', 'Preprod'],
+  ['onProduction', 'Production'],
+];
+
+const PublishToForm = ({ onClose }) => {
+  const values = useForm('PublishTo', (state) => state.values);
+  const onChange = useForm('PublishTo', (state) => state.onChange);
+  const [picked, setPicked] = React.useState(() =>
+    Object.fromEntries(PUBLISH_ENVIRONMENTS.map(([field]) => [field, values?.[field] !== false]))
+  );
+  const h = React.createElement;
+  return h(
+    'div',
+    { style: { padding: 24, display: 'flex', flexDirection: 'column', gap: 12, fontSize: 14 } },
+    h('p', null, 'A published page is served only on the environments ticked here.'),
+    ...PUBLISH_ENVIRONMENTS.map(([field, label]) =>
+      h(
+        'label',
+        { key: field, style: { display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' } },
+        h('input', {
+          type: 'checkbox',
+          checked: picked[field],
+          onChange: (event) => setPicked({ ...picked, [field]: event.target.checked }),
+        }),
+        label
+      )
+    ),
+    h(
+      'div',
+      { style: { display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 12 } },
+      h('button', { type: 'button', onClick: onClose, style: { padding: '8px 16px' } }, 'Cancel'),
+      h(
+        'button',
+        {
+          type: 'button',
+          style: { padding: '8px 16px', fontWeight: 600 },
+          onClick: () => {
+            PUBLISH_ENVIRONMENTS.forEach(([field]) => onChange(field, picked[field]));
+            onClose();
+          },
+        },
+        'Apply, then press Publish'
+      )
+    )
+  );
+};
+
+const PublishToAction = ({ model }) => {
+  if (model !== CMS_PAGE_UID) return null;
+  return {
+    label: 'Publish to…',
+    position: 'panel',
+    variant: 'secondary',
+    dialog: { type: 'modal', title: 'Publish to', content: PublishToForm },
+  };
+};
+
 export default {
   register() {
     // Both of the plugin's presets are named: a list replaces the default one.
@@ -108,7 +176,14 @@ export default {
 
   // The editor follows the CMS Page Style entry. Read once per load of the admin, so a change to
   // that entry shows in the editors after a reload. Any failure leaves the default look.
-  async bootstrap() {
+  async bootstrap(app) {
+    try {
+      app
+        .getPlugin('content-manager')
+        .apis.addDocumentAction((actions) => [...actions, PublishToAction]);
+    } catch {
+      // An admin without this API keeps working; the four fields stay editable in the form.
+    }
     try {
       const { get } = getFetchClient();
       const { data } = await get('/content-manager/single-types/api::cms-page-style.cms-page-style');
