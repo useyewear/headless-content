@@ -1,0 +1,46 @@
+name: Deployed
+
+# Strapi Cloud deploys every push to main and reports nothing back here. This asks the live server
+# which source it runs until that is the pushed commit: the tick on a commit means "live".
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deployed
+  cancel-in-progress: true
+
+jobs:
+  live:
+    name: Live on Strapi Cloud
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      # Set the repository variable STRAPI_URL to ask another address (no trailing slash).
+      STRAPI_URL: ${{ vars.STRAPI_URL || 'https://content.apps.ezcontacts.com' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Wait until the server runs this commit
+        run: |
+          expected="$(node src/utils/source-fingerprint.js)"
+          echo "This commit: $expected"
+          for attempt in $(seq 1 40); do
+            answer="$(curl --silent --show-error --max-time 20 "$STRAPI_URL/api/build-info" || true)"
+            live="$(printf '%s' "$answer" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{process.stdout.write(String(JSON.parse(s).fingerprint||''))}catch{}})")"
+            echo "Attempt $attempt: the server runs '${live:-no answer}'"
+            if [ "$live" = "$expected" ]; then
+              echo "### Live on Strapi Cloud: \`$expected\`" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "### Not live after 20 minutes. The server runs \`${live:-no answer}\`, this commit is \`$expected\`. Check the deployment in Strapi Cloud." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
