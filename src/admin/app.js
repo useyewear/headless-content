@@ -24,7 +24,6 @@ const CMS_PAGE_STYLES = `
     border: 1px solid #e6e6e6;
     border-radius: 4px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-    width: 75%;
   }
   [data-cms-accordion='lines'] .ck-content details {
     padding: 0 0 15px;

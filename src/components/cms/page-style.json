@@ -1,0 +1,45 @@
+{
+  "collectionName": "components_cms_page_styles",
+  "info": {
+    "displayName": "Page Style",
+    "icon": "brush",
+    "description": "This page's own look. A field left empty takes the value of the shared CMS Page Style entry."
+  },
+  "options": {},
+  "attributes": {
+    "accentColor": {
+      "type": "string",
+      "regex": "^#[0-9a-fA-F]{6}$"
+    },
+    "accordionStyle": {
+      "type": "enumeration",
+      "enum": [
+        "cards",
+        "lines"
+      ]
+    },
+    "accordionMarker": {
+      "type": "enumeration",
+      "enum": [
+        "caret",
+        "plus"
+      ]
+    },
+    "accordionStart": {
+      "type": "enumeration",
+      "enum": [
+        "collapsed",
+        "asWritten"
+      ]
+    },
+    "contentWidth": {
+      "type": "enumeration",
+      "enum": [
+        "full",
+        "threeQuarters",
+        "twoThirds",
+        "half"
+      ]
+    }
+  }
+}
