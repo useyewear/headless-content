@@ -104,6 +104,10 @@ const CMS_PAGE_STYLES = `
  * served on (the entry's onDev, onStaging, onPreprod and onProduction fields). Apply writes the
  * choice into the open form, exactly as ticking the fields would; Save or Publish then stores it.
  * It never calls the server itself.
+ *
+ * Production is the strict one, as on the storefront: its box is ticked only when the entry says
+ * so, and an entry that never chose is not on production. The test sites are ticked unless the
+ * entry unticked them.
  */
 const CMS_PAGE_UID = 'api::cms-page.cms-page';
 const PUBLISH_ENVIRONMENTS = [
@@ -117,13 +121,18 @@ const PublishToForm = ({ onClose }) => {
   const values = useForm('PublishTo', (state) => state.values);
   const onChange = useForm('PublishTo', (state) => state.onChange);
   const [picked, setPicked] = React.useState(() =>
-    Object.fromEntries(PUBLISH_ENVIRONMENTS.map(([field]) => [field, values?.[field] !== false]))
+    Object.fromEntries(
+      PUBLISH_ENVIRONMENTS.map(([field]) => [
+        field,
+        field === 'onProduction' ? values?.[field] === true : values?.[field] !== false,
+      ])
+    )
   );
   const h = React.createElement;
   return h(
     'div',
     { style: { padding: 24, display: 'flex', flexDirection: 'column', gap: 12, fontSize: 14 } },
-    h('p', null, 'A published page is served only on the environments ticked here.'),
+    h('p', null, 'A published page is served only on the environments ticked here. Production stays off until you tick it.'),
     ...PUBLISH_ENVIRONMENTS.map(([field, label]) =>
       h(
         'label',

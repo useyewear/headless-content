@@ -81,7 +81,7 @@
     },
     "onProduction": {
       "type": "boolean",
-      "default": true
+      "default": false
     },
     "style": {
       "type": "component",
