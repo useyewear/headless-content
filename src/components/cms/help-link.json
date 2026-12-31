@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_cms_help_links",
+  "info": {
+    "displayName": "Help Link",
+    "icon": "link",
+    "description": "A related page shown under a help answer."
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "maxLength": 80,
+      "required": true
+    },
+    "url": {
+      "type": "string",
+      "maxLength": 300,
+      "required": true,
+      "regex": "^(https://([a-z0-9-]+\\.)*ezcontacts\\.com(/|$)|/(?![/\\\\]))"
+    }
+  }
+}

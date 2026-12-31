@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_policy_payment",
+  "info": {
+    "displayName": "Policy: Payment",
+    "icon": "priceTag",
+    "description": "Payment methods accepted today."
+  },
+  "options": {},
+  "attributes": {
+    "methods": {
+      "type": "text",
+      "maxLength": 500
+    },
+    "fsaHsa": {
+      "type": "text",
+      "maxLength": 500
+    }
+  }
+}

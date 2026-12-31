@@ -1,0 +1,73 @@
+{
+  "collectionName": "components_policy_returns",
+  "info": {
+    "displayName": "Policy: Returns",
+    "icon": "refresh",
+    "description": "Return window, fees and refund time. Leave a fee empty when it is not charged."
+  },
+  "options": {},
+  "attributes": {
+    "days": {
+      "type": "integer",
+      "min": 0,
+      "max": 3650
+    },
+    "contactLensDays": {
+      "type": "integer",
+      "min": 0,
+      "max": 3650
+    },
+    "whoPays": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "labelFee": {
+      "type": "decimal",
+      "min": 0,
+      "max": 10000
+    },
+    "restockingFee": {
+      "type": "decimal",
+      "min": 0,
+      "max": 10000
+    },
+    "labCancellationFee": {
+      "type": "decimal",
+      "min": 0,
+      "max": 10000
+    },
+    "defectDays": {
+      "type": "integer",
+      "min": 0,
+      "max": 3650
+    },
+    "refundTime": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "nonReturnable": {
+      "type": "text",
+      "maxLength": 1000
+    },
+    "holidayOrdersFrom": {
+      "type": "date"
+    },
+    "holidayOrdersTo": {
+      "type": "date"
+    },
+    "holidayDays": {
+      "type": "integer",
+      "min": 0,
+      "max": 3650
+    },
+    "exchangeTime": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "contactLensLateExchangeFee": {
+      "type": "decimal",
+      "min": 0,
+      "max": 10000
+    }
+  }
+}

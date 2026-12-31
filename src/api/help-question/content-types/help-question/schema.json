@@ -1,0 +1,76 @@
+{
+  "kind": "collectionType",
+  "collectionName": "help_questions",
+  "info": {
+    "singularName": "help-question",
+    "pluralName": "help-questions",
+    "displayName": "Help Question",
+    "description": "One question and answer in the Help Center. Never type a fee, a number of days or a price: use a placeholder such as {{policy.returns.days}}. Public, so no staff procedures or discount codes."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "question": {
+      "type": "string",
+      "maxLength": 200,
+      "required": true
+    },
+    "slug": {
+      "type": "string",
+      "maxLength": 100,
+      "required": true,
+      "unique": true,
+      "regex": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "answer": {
+      "type": "customField",
+      "customField": "plugin::ckeditor5.CKEditor",
+      "options": {
+        "preset": "defaultHtml"
+      },
+      "required": true
+    },
+    "topic": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::help-topic.help-topic",
+      "inversedBy": "questions"
+    },
+    "order": {
+      "type": "integer",
+      "default": 0
+    },
+    "popular": {
+      "type": "boolean",
+      "default": false
+    },
+    "searchTerms": {
+      "type": "text",
+      "maxLength": 300
+    },
+    "relatedPages": {
+      "type": "component",
+      "repeatable": true,
+      "component": "cms.help-link",
+      "max": 5
+    },
+    "onDev": {
+      "type": "boolean",
+      "default": true
+    },
+    "onStaging": {
+      "type": "boolean",
+      "default": true
+    },
+    "onPreprod": {
+      "type": "boolean",
+      "default": true
+    },
+    "onProduction": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}
