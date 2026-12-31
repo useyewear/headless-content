@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_policy_contact",
+  "info": {
+    "displayName": "Policy: Contact",
+    "icon": "phone",
+    "description": "How to reach support."
+  },
+  "options": {},
+  "attributes": {
+    "email": {
+      "type": "email"
+    },
+    "phone": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "hours": {
+      "type": "text",
+      "maxLength": 300
+    }
+  }
+}

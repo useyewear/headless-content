@@ -1,0 +1,34 @@
+{
+  "collectionName": "components_policy_rewards",
+  "info": {
+    "displayName": "Policy: EZ Points",
+    "icon": "star",
+    "description": "What points are worth and when they or their coupons expire."
+  },
+  "options": {},
+  "attributes": {
+    "pointsPerDollar": {
+      "type": "decimal",
+      "min": 0,
+      "max": 10000
+    },
+    "pointsForCoupon": {
+      "type": "integer",
+      "min": 0,
+      "max": 100000
+    },
+    "couponValue": {
+      "type": "decimal",
+      "min": 0,
+      "max": 10000
+    },
+    "couponValidity": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "pointsExpiry": {
+      "type": "string",
+      "maxLength": 160
+    }
+  }
+}

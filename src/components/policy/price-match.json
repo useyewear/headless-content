@@ -1,0 +1,21 @@
+{
+  "collectionName": "components_policy_price_match",
+  "info": {
+    "displayName": "Policy: Price Match",
+    "icon": "check",
+    "description": "The price match guarantee."
+  },
+  "options": {},
+  "attributes": {
+    "claimDays": {
+      "type": "integer",
+      "min": 0,
+      "max": 3650
+    },
+    "extraPercent": {
+      "type": "decimal",
+      "min": 0,
+      "max": 100
+    }
+  }
+}

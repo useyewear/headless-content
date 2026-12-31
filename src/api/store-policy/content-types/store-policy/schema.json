@@ -1,0 +1,51 @@
+{
+  "kind": "singleType",
+  "collectionName": "store_policies",
+  "info": {
+    "singularName": "store-policy",
+    "pluralName": "store-policies",
+    "displayName": "Store Policy",
+    "description": "The one place for shipping, returns, payment and contact facts. Pages show a value with a placeholder such as {{policy.returns.labelFee}}. Check that the site admin settings match before publishing."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "shipping": {
+      "type": "component",
+      "repeatable": false,
+      "component": "policy.shipping"
+    },
+    "freeShipping": {
+      "type": "component",
+      "repeatable": false,
+      "component": "policy.free-shipping"
+    },
+    "returns": {
+      "type": "component",
+      "repeatable": false,
+      "component": "policy.returns"
+    },
+    "payment": {
+      "type": "component",
+      "repeatable": false,
+      "component": "policy.payment"
+    },
+    "contact": {
+      "type": "component",
+      "repeatable": false,
+      "component": "policy.contact"
+    },
+    "rewards": {
+      "type": "component",
+      "repeatable": false,
+      "component": "policy.rewards"
+    },
+    "priceMatch": {
+      "type": "component",
+      "repeatable": false,
+      "component": "policy.price-match"
+    }
+  }
+}

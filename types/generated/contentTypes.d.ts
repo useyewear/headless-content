@@ -576,10 +576,53 @@ export interface ApiCategoryCategory extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiCmsPageStyleCmsPageStyle extends Struct.SingleTypeSchema {
+  collectionName: 'cms_page_styles';
+  info: {
+    description: "The look every CMS Page shares. A page's own Style fields come on top of it, unless overridePageStyles is on; colours and fonts set on single pieces of text in an editor come on top too, unless overrideEditorStyles is on.";
+    displayName: 'CMS Page Style';
+    pluralName: 'cms-page-styles';
+    singularName: 'cms-page-style';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    accentColor: Schema.Attribute.String;
+    accordionMarker: Schema.Attribute.Enumeration<['caret', 'plus']> &
+      Schema.Attribute.DefaultTo<'caret'>;
+    accordionStart: Schema.Attribute.Enumeration<['collapsed', 'asWritten']> &
+      Schema.Attribute.DefaultTo<'collapsed'>;
+    accordionStyle: Schema.Attribute.Enumeration<['cards', 'lines']> &
+      Schema.Attribute.DefaultTo<'cards'>;
+    contentWidth: Schema.Attribute.Enumeration<
+      ['full', 'threeQuarters', 'twoThirds', 'half']
+    > &
+      Schema.Attribute.DefaultTo<'threeQuarters'>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::cms-page-style.cms-page-style'
+    > &
+      Schema.Attribute.Private;
+    overrideEditorStyles: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<false>;
+    overridePageStyles: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<false>;
+    publishedAt: Schema.Attribute.DateTime;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiCmsPageCmsPage extends Struct.CollectionTypeSchema {
   collectionName: 'cms_pages';
   info: {
-    description: "Free-form page at /<section>/<slug>. Leave the slug empty for the section's own page (/blog).";
+    description: "Free-form page at <prefix><slug>, e.g. /content/ + faq. Leave the slug empty for the prefix's own page (/content).";
     displayName: 'CMS Page';
     pluralName: 'cms-pages';
     singularName: 'cms-page';
@@ -615,11 +658,56 @@ export interface ApiCmsPageCmsPage extends Struct.CollectionTypeSchema {
       'api::cms-page.cms-page'
     > &
       Schema.Attribute.Private;
+    onDev: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    onPreprod: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    onProduction: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    onStaging: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    prefix: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::content-prefix.content-prefix'
+    >;
     publishedAt: Schema.Attribute.DateTime;
-    section: Schema.Attribute.Enumeration<['content', 'policies', 'blog']> &
-      Schema.Attribute.Required;
+    section: Schema.Attribute.Enumeration<['content', 'policies', 'blog']>;
     slug: Schema.Attribute.String;
+    style: Schema.Attribute.Component<'cms.page-style', false>;
     title: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiContentPrefixContentPrefix
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'content_prefixes';
+  info: {
+    description: "The first part of a CMS Page's address, written as it shows in the address bar: /content/. A page picks one of these. The storefront serves only the prefixes its own code lists, so a new prefix here also needs adding there.";
+    displayName: 'Content Prefix';
+    pluralName: 'content-prefixes';
+    singularName: 'content-prefix';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::content-prefix.content-prefix'
+    > &
+      Schema.Attribute.Private;
+    note: Schema.Attribute.Text &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 300;
+      }>;
+    pages: Schema.Attribute.Relation<'oneToMany', 'api::cms-page.cms-page'>;
+    path: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Unique;
+    publishedAt: Schema.Attribute.DateTime;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -652,6 +740,124 @@ export interface ApiGlobalGlobal extends Struct.SingleTypeSchema {
     publishedAt: Schema.Attribute.DateTime;
     siteDescription: Schema.Attribute.Text & Schema.Attribute.Required;
     siteName: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiHelpQuestionHelpQuestion
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'help_questions';
+  info: {
+    description: 'One question and answer in the Help Center. Never type a fee, a number of days or a price: use a placeholder such as {{policy.returns.days}}. Public, so no staff procedures or discount codes.';
+    displayName: 'Help Question';
+    pluralName: 'help-questions';
+    singularName: 'help-question';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    answer: Schema.Attribute.RichText &
+      Schema.Attribute.Required &
+      Schema.Attribute.CustomField<
+        'plugin::ckeditor5.CKEditor',
+        {
+          preset: 'defaultHtml';
+        }
+      >;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::help-question.help-question'
+    > &
+      Schema.Attribute.Private;
+    onDev: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    onPreprod: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    onProduction: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    onStaging: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    order: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
+    popular: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    publishedAt: Schema.Attribute.DateTime;
+    question: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 200;
+      }>;
+    relatedPages: Schema.Attribute.Component<'cms.help-link', true> &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 5;
+        },
+        number
+      >;
+    searchTerms: Schema.Attribute.Text &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 300;
+      }>;
+    slug: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Unique &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 100;
+      }>;
+    topic: Schema.Attribute.Relation<'manyToOne', 'api::help-topic.help-topic'>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiHelpTopicHelpTopic extends Struct.CollectionTypeSchema {
+  collectionName: 'help_topics';
+  info: {
+    description: 'One page of the Help Center, at /help/faq/<slug>, e.g. returns-and-exchanges. It lists its Help Questions. Changing a slug breaks saved links.';
+    displayName: 'Help Topic';
+    pluralName: 'help-topics';
+    singularName: 'help-topic';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    description: Schema.Attribute.Text &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 320;
+      }>;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::help-topic.help-topic'
+    > &
+      Schema.Attribute.Private;
+    onDev: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    onPreprod: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    onProduction: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    onStaging: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    order: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
+    publishedAt: Schema.Attribute.DateTime;
+    questions: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::help-question.help-question'
+    >;
+    slug: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Unique &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
+    title: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -919,6 +1125,41 @@ export interface ApiPlpPagePlpPage extends Struct.CollectionTypeSchema {
     publishedAt: Schema.Attribute.DateTime;
     slug: Schema.Attribute.String & Schema.Attribute.Required;
     title: Schema.Attribute.String;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiStorePolicyStorePolicy extends Struct.SingleTypeSchema {
+  collectionName: 'store_policies';
+  info: {
+    description: 'The one place for shipping, returns, payment and contact facts. Pages show a value with a placeholder such as {{policy.returns.labelFee}}. Check that the site admin settings match before publishing.';
+    displayName: 'Store Policy';
+    pluralName: 'store-policies';
+    singularName: 'store-policy';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    contact: Schema.Attribute.Component<'policy.contact', false>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    freeShipping: Schema.Attribute.Component<'policy.free-shipping', false>;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::store-policy.store-policy'
+    > &
+      Schema.Attribute.Private;
+    payment: Schema.Attribute.Component<'policy.payment', false>;
+    priceMatch: Schema.Attribute.Component<'policy.price-match', false>;
+    publishedAt: Schema.Attribute.DateTime;
+    returns: Schema.Attribute.Component<'policy.returns', false>;
+    rewards: Schema.Attribute.Component<'policy.rewards', false>;
+    shipping: Schema.Attribute.Component<'policy.shipping', false>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -1440,8 +1681,12 @@ declare module '@strapi/strapi' {
       'api::article.article': ApiArticleArticle;
       'api::author.author': ApiAuthorAuthor;
       'api::category.category': ApiCategoryCategory;
+      'api::cms-page-style.cms-page-style': ApiCmsPageStyleCmsPageStyle;
       'api::cms-page.cms-page': ApiCmsPageCmsPage;
+      'api::content-prefix.content-prefix': ApiContentPrefixContentPrefix;
       'api::global.global': ApiGlobalGlobal;
+      'api::help-question.help-question': ApiHelpQuestionHelpQuestion;
+      'api::help-topic.help-topic': ApiHelpTopicHelpTopic;
       'api::page.page': ApiPagePage;
       'api::pdp-contacts-page.pdp-contacts-page': ApiPdpContactsPagePdpContactsPage;
       'api::pdp-eyecare-page.pdp-eyecare-page': ApiPdpEyecarePagePdpEyecarePage;
@@ -1450,6 +1695,7 @@ declare module '@strapi/strapi' {
       'api::pdp-readers-page.pdp-readers-page': ApiPdpReadersPagePdpReadersPage;
       'api::pdp-sunglasses-page.pdp-sunglasses-page': ApiPdpSunglassesPagePdpSunglassesPage;
       'api::plp-page.plp-page': ApiPlpPagePlpPage;
+      'api::store-policy.store-policy': ApiStorePolicyStorePolicy;
       'plugin::content-releases.release': PluginContentReleasesRelease;
       'plugin::content-releases.release-action': PluginContentReleasesReleaseAction;
       'plugin::i18n.locale': PluginI18NLocale;

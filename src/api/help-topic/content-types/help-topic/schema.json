@@ -1,0 +1,58 @@
+{
+  "kind": "collectionType",
+  "collectionName": "help_topics",
+  "info": {
+    "singularName": "help-topic",
+    "pluralName": "help-topics",
+    "displayName": "Help Topic",
+    "description": "One page of the Help Center, at /help/faq/<slug>, e.g. returns-and-exchanges. It lists its Help Questions. Changing a slug breaks saved links."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "maxLength": 80,
+      "required": true
+    },
+    "slug": {
+      "type": "string",
+      "maxLength": 80,
+      "required": true,
+      "unique": true,
+      "regex": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "description": {
+      "type": "text",
+      "maxLength": 320
+    },
+    "order": {
+      "type": "integer",
+      "default": 0
+    },
+    "questions": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::help-question.help-question",
+      "mappedBy": "topic"
+    },
+    "onDev": {
+      "type": "boolean",
+      "default": true
+    },
+    "onStaging": {
+      "type": "boolean",
+      "default": true
+    },
+    "onPreprod": {
+      "type": "boolean",
+      "default": true
+    },
+    "onProduction": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

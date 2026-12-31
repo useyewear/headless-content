@@ -1,0 +1,32 @@
+{
+  "collectionName": "components_policy_free_shipping",
+  "info": {
+    "displayName": "Policy: Free Shipping",
+    "icon": "gift",
+    "description": "The free shipping offer."
+  },
+  "options": {},
+  "attributes": {
+    "country": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "minimumOrder": {
+      "type": "decimal",
+      "min": 0,
+      "max": 10000
+    },
+    "deliveryTime": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "shortText": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "exclusions": {
+      "type": "text",
+      "maxLength": 1000
+    }
+  }
+}
