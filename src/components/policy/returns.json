@@ -55,8 +55,19 @@
     "holidayOrdersTo": {
       "type": "date"
     },
-    "holidayReturnBy": {
-      "type": "date"
+    "holidayDays": {
+      "type": "integer",
+      "min": 0,
+      "max": 3650
+    },
+    "exchangeTime": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "contactLensLateExchangeFee": {
+      "type": "decimal",
+      "min": 0,
+      "max": 10000
     }
   }
 }

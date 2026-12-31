@@ -25,6 +25,14 @@
     "rxProcessingTime": {
       "type": "string",
       "maxLength": 80
+    },
+    "orderCutoff": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "contactLensProcessingTime": {
+      "type": "string",
+      "maxLength": 80
     }
   }
 }

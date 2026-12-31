@@ -171,6 +171,14 @@ export interface PolicyReturns extends Struct.ComponentSchema {
         },
         number
       >;
+    contactLensLateExchangeFee: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 10000;
+          min: 0;
+        },
+        number
+      >;
     days: Schema.Attribute.Integer &
       Schema.Attribute.SetMinMax<
         {
@@ -187,9 +195,20 @@ export interface PolicyReturns extends Struct.ComponentSchema {
         },
         number
       >;
+    exchangeTime: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
+    holidayDays: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 3650;
+          min: 0;
+        },
+        number
+      >;
     holidayOrdersFrom: Schema.Attribute.Date;
     holidayOrdersTo: Schema.Attribute.Date;
-    holidayReturnBy: Schema.Attribute.Date;
     labCancellationFee: Schema.Attribute.Decimal &
       Schema.Attribute.SetMinMax<
         {
@@ -237,6 +256,14 @@ export interface PolicyRewards extends Struct.ComponentSchema {
     icon: 'star';
   };
   attributes: {
+    couponMinimumOrder: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 10000;
+          min: 0;
+        },
+        number
+      >;
     couponValidity: Schema.Attribute.String &
       Schema.Attribute.SetMinMaxLength<{
         maxLength: 80;
@@ -245,6 +272,22 @@ export interface PolicyRewards extends Struct.ComponentSchema {
       Schema.Attribute.SetMinMax<
         {
           max: 10000;
+          min: 0;
+        },
+        number
+      >;
+    dollarsPerPoint: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 10000;
+          min: 0;
+        },
+        number
+      >;
+    pointsActiveAfterDays: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 3650;
           min: 0;
         },
         number
@@ -261,14 +304,6 @@ export interface PolicyRewards extends Struct.ComponentSchema {
         },
         number
       >;
-    pointsPerDollar: Schema.Attribute.Decimal &
-      Schema.Attribute.SetMinMax<
-        {
-          max: 10000;
-          min: 0;
-        },
-        number
-      >;
   };
 }
 
@@ -280,9 +315,17 @@ export interface PolicyShipping extends Struct.ComponentSchema {
     icon: 'globe';
   };
   attributes: {
+    contactLensProcessingTime: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
     longText: Schema.Attribute.Text &
       Schema.Attribute.SetMinMaxLength<{
         maxLength: 1000;
+      }>;
+    orderCutoff: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
       }>;
     processingTime: Schema.Attribute.String &
       Schema.Attribute.SetMinMaxLength<{
