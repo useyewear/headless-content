@@ -3,7 +3,7 @@
   "info": {
     "displayName": "Policy: Price Match",
     "icon": "check",
-    "description": "The price match guarantee."
+    "description": "The price match guarantee. The page, the form and the answer read from here."
   },
   "options": {},
   "attributes": {
@@ -16,6 +16,39 @@
       "type": "decimal",
       "min": 0,
       "max": 100
+    },
+    "extraPercentOf": {
+      "type": "enumeration",
+      "enum": [
+        "the difference",
+        "their total price"
+      ]
+    },
+    "priceIncludes": {
+      "type": "string",
+      "maxLength": 160
+    },
+    "requestsBeforeOrder": {
+      "type": "boolean"
+    },
+    "replyTime": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "refundTime": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "freeShipping": {
+      "type": "boolean"
+    },
+    "excludedStores": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "excludedPrices": {
+      "type": "string",
+      "maxLength": 300
     }
   }
 }

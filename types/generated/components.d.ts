@@ -150,7 +150,7 @@ export interface PolicyPayment extends Struct.ComponentSchema {
 export interface PolicyPriceMatch extends Struct.ComponentSchema {
   collectionName: 'components_policy_price_match';
   info: {
-    description: 'The price match guarantee.';
+    description: 'The price match guarantee. The page, the form and the answer read from here.';
     displayName: 'Policy: Price Match';
     icon: 'check';
   };
@@ -163,6 +163,14 @@ export interface PolicyPriceMatch extends Struct.ComponentSchema {
         },
         number
       >;
+    excludedPrices: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 300;
+      }>;
+    excludedStores: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 300;
+      }>;
     extraPercent: Schema.Attribute.Decimal &
       Schema.Attribute.SetMinMax<
         {
@@ -171,6 +179,23 @@ export interface PolicyPriceMatch extends Struct.ComponentSchema {
         },
         number
       >;
+    extraPercentOf: Schema.Attribute.Enumeration<
+      ['the difference', 'their total price']
+    >;
+    freeShipping: Schema.Attribute.Boolean;
+    priceIncludes: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 160;
+      }>;
+    refundTime: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
+    replyTime: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
+    requestsBeforeOrder: Schema.Attribute.Boolean;
   };
 }
 
