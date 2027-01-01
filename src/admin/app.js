@@ -175,6 +175,79 @@ const PublishToAction = ({ model }) => {
   };
 };
 
+/**
+ * "Add from file" above the list of Policy Places: a JSON file with a list of places, each with the
+ * fields of the type. A name that is already there is skipped, so a file can be loaded again.
+ * It saves through the same address as the edit form, with the permissions of who is signed in.
+ */
+const POLICY_PLACE_UID = 'api::policy-place.policy-place';
+const POLICY_PLACES_URL = `/content-manager/collection-types/${POLICY_PLACE_UID}`;
+
+const loadPolicyPlaces = async (file) => {
+  const places = JSON.parse(await file.text());
+  if (!Array.isArray(places)) throw new Error('The file must hold a list of places.');
+  const { get, post } = getFetchClient();
+  const count = { added: 0, skipped: 0, failed: [] };
+  const names = new Set();
+  for (let page = 1, pages = 1; page <= pages; page += 1) {
+    const { data } = await get(`${POLICY_PLACES_URL}?page=${page}&pageSize=100`);
+    data.results.forEach(({ name }) => names.add(name));
+    pages = data.pagination.pageCount;
+  }
+  for (const place of places) {
+    try {
+      if (names.has(place.name)) {
+        count.skipped += 1;
+        continue;
+      }
+      await post(POLICY_PLACES_URL, place);
+      names.add(place.name);
+      count.added += 1;
+    } catch (error) {
+      count.failed.push(`${place?.name ?? 'no name'}: ${error.message}`);
+    }
+  }
+  return count;
+};
+
+const AddPlacesFromFile = () => {
+  const input = React.useRef(null);
+  const [busy, setBusy] = React.useState(false);
+  const h = React.createElement;
+  if (!window.location.pathname.includes(POLICY_PLACE_UID)) return null;
+  const onChange = async (event) => {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    setBusy(true);
+    try {
+      const { added, skipped, failed } = await loadPolicyPlaces(file);
+      window.alert(
+        [`Added ${added}, already there ${skipped}, failed ${failed.length}.`, ...failed].join('\n')
+      );
+      if (added) window.location.reload();
+    } catch (error) {
+      window.alert(`The file could not be read. ${error.message}`);
+    }
+    setBusy(false);
+  };
+  return h(
+    React.Fragment,
+    null,
+    h('input', { ref: input, type: 'file', accept: '.json', hidden: true, onChange }),
+    h(
+      'button',
+      {
+        type: 'button',
+        disabled: busy,
+        onClick: () => input.current.click(),
+        style: { padding: '8px 12px', fontSize: 12, fontWeight: 600, color: '#4945ff', cursor: 'pointer' },
+      },
+      busy ? 'Adding…' : 'Add from file'
+    )
+  );
+};
+
 export default {
   register() {
     // Both of the plugin's presets are named: a list replaces the default one.
@@ -192,6 +265,13 @@ export default {
         .apis.addDocumentAction((actions) => [...actions, PublishToAction]);
     } catch {
       // An admin without this API keeps working; the four fields stay editable in the form.
+    }
+    try {
+      app
+        .getPlugin('content-manager')
+        .injectComponent('listView', 'actions', { name: 'policy-places-file', Component: AddPlacesFromFile });
+    } catch {
+      // Places can still be added one by one.
     }
     try {
       const { get } = getFetchClient();

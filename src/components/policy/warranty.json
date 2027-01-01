@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_policy_warranty",
+  "info": {
+    "displayName": "Policy: Warranty",
+    "icon": "shield",
+    "description": "How long the warranty lasts and what it covers."
+  },
+  "options": {},
+  "attributes": {
+    "period": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "coverage": {
+      "type": "text",
+      "maxLength": 1000
+    }
+  }
+}

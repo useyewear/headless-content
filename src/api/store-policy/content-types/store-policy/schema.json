@@ -5,7 +5,7 @@
     "singularName": "store-policy",
     "pluralName": "store-policies",
     "displayName": "Store Policy",
-    "description": "The one place for shipping, returns, payment and contact facts. Pages show a value with a placeholder such as {{policy.returns.labelFee}}. Check that the site admin settings match before publishing."
+    "description": "The one place for shipping, returns, payment and contact facts. Pages show a value with a placeholder such as {{policy.returns.labelFee}}. Check that the site admin settings match before publishing. Publishing a changed value needs a changeReason (staff only, never public); it is saved in Policy Change and cleared."
   },
   "options": {
     "draftAndPublish": true
@@ -46,6 +46,21 @@
       "type": "component",
       "repeatable": false,
       "component": "policy.price-match"
+    },
+    "ezRefill": {
+      "type": "component",
+      "repeatable": false,
+      "component": "policy.ez-refill"
+    },
+    "warranty": {
+      "type": "component",
+      "repeatable": false,
+      "component": "policy.warranty"
+    },
+    "changeReason": {
+      "type": "text",
+      "maxLength": 500,
+      "private": true
     }
   }
 }

@@ -1,0 +1,35 @@
+{
+  "kind": "collectionType",
+  "collectionName": "policy_changes",
+  "info": {
+    "singularName": "policy-change",
+    "pluralName": "policy-changes",
+    "displayName": "Policy Change",
+    "description": "Staff only. The history of Store Policy: who changed which value, when and why. Written by the hub; it cannot be edited or deleted here."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "rule": {
+      "type": "string",
+      "required": true
+    },
+    "oldValue": {
+      "type": "text"
+    },
+    "newValue": {
+      "type": "text"
+    },
+    "reason": {
+      "type": "text"
+    },
+    "changedBy": {
+      "type": "string"
+    },
+    "changedAt": {
+      "type": "datetime"
+    }
+  }
+}

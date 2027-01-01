@@ -9,7 +9,8 @@
     "develop": "strapi develop",
     "seed:example": "node ./scripts/seed.js",
     "start": "strapi start",
-    "strapi": "strapi"
+    "strapi": "strapi",
+    "test": "node --test tests/policy-hub.test.js"
   },
   "dependencies": {
     "@_sh/strapi-plugin-ckeditor": "^8.0.0",
