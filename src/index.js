@@ -1,5 +1,6 @@
 'use strict';
 const bootstrap = require("./bootstrap");
+const policyHub = require("./policy-hub");
 
 module.exports = {
   /**
@@ -8,7 +9,9 @@ module.exports = {
    *
    * This gives you an opportunity to extend code.
    */
-  register(/*{ strapi }*/) {},
+  register(/*{ strapi }*/) {
+    policyHub.register();
+  },
 
   /**
    * An asynchronous bootstrap function that runs before

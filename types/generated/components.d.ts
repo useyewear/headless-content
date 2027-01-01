@@ -74,6 +74,25 @@ export interface PolicyContact extends Struct.ComponentSchema {
   };
 }
 
+export interface PolicyEzRefill extends Struct.ComponentSchema {
+  collectionName: 'components_policy_ez_refill';
+  info: {
+    description: 'The EZ Refill subscription offer.';
+    displayName: 'Policy: EZ Refill';
+    icon: 'repeat';
+  };
+  attributes: {
+    discountPercent: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 100;
+          min: 0;
+        },
+        number
+      >;
+  };
+}
+
 export interface PolicyFreeShipping extends Struct.ComponentSchema {
   collectionName: 'components_policy_free_shipping';
   info: {
@@ -343,6 +362,25 @@ export interface PolicyShipping extends Struct.ComponentSchema {
   };
 }
 
+export interface PolicyWarranty extends Struct.ComponentSchema {
+  collectionName: 'components_policy_warranty';
+  info: {
+    description: 'How long the warranty lasts and what it covers.';
+    displayName: 'Policy: Warranty';
+    icon: 'shield';
+  };
+  attributes: {
+    coverage: Schema.Attribute.Text &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 1000;
+      }>;
+    period: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
+  };
+}
+
 export interface SectionsDescription extends Struct.ComponentSchema {
   collectionName: 'components_sections_descriptions';
   info: {
@@ -499,12 +537,14 @@ declare module '@strapi/strapi' {
       'cms.page-style': CmsPageStyle;
       'configuration.layout': ConfigurationLayout;
       'policy.contact': PolicyContact;
+      'policy.ez-refill': PolicyEzRefill;
       'policy.free-shipping': PolicyFreeShipping;
       'policy.payment': PolicyPayment;
       'policy.price-match': PolicyPriceMatch;
       'policy.returns': PolicyReturns;
       'policy.rewards': PolicyRewards;
       'policy.shipping': PolicyShipping;
+      'policy.warranty': PolicyWarranty;
       'sections.description': SectionsDescription;
       'sections.hero-banner': SectionsHeroBanner;
       'shared.gallery': SharedGallery;

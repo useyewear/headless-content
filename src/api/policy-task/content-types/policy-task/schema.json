@@ -1,0 +1,53 @@
+{
+  "kind": "collectionType",
+  "collectionName": "policy_tasks",
+  "info": {
+    "singularName": "policy-task",
+    "pluralName": "policy-tasks",
+    "displayName": "Policy Task",
+    "description": "Staff only. One place to fix by hand: open the link, replace oldText with newText, tick done and save. Created by the hub."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "done": {
+      "type": "boolean",
+      "default": false
+    },
+    "link": {
+      "type": "text"
+    },
+    "rule": {
+      "type": "string"
+    },
+    "oldText": {
+      "type": "text"
+    },
+    "newText": {
+      "type": "text"
+    },
+    "reason": {
+      "type": "text"
+    },
+    "place": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::policy-place.policy-place"
+    },
+    "doneBy": {
+      "type": "string"
+    },
+    "doneAt": {
+      "type": "datetime"
+    },
+    "note": {
+      "type": "text"
+    }
+  }
+}

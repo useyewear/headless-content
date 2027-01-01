@@ -1,0 +1,16 @@
+{
+  "collectionName": "components_policy_ez_refill",
+  "info": {
+    "displayName": "Policy: EZ Refill",
+    "icon": "repeat",
+    "description": "The EZ Refill subscription offer."
+  },
+  "options": {},
+  "attributes": {
+    "discountPercent": {
+      "type": "decimal",
+      "min": 0,
+      "max": 100
+    }
+  }
+}

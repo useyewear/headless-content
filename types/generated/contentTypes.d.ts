@@ -1131,10 +1131,180 @@ export interface ApiPlpPagePlpPage extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiPolicyChangePolicyChange
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'policy_changes';
+  info: {
+    description: 'Staff only. The history of Store Policy: who changed which value, when and why. Written by the hub; it cannot be edited or deleted here.';
+    displayName: 'Policy Change';
+    pluralName: 'policy-changes';
+    singularName: 'policy-change';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    changedAt: Schema.Attribute.DateTime;
+    changedBy: Schema.Attribute.String;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::policy-change.policy-change'
+    > &
+      Schema.Attribute.Private;
+    newValue: Schema.Attribute.Text;
+    oldValue: Schema.Attribute.Text;
+    publishedAt: Schema.Attribute.DateTime;
+    reason: Schema.Attribute.Text;
+    rule: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiPolicyPlacePolicyPlace extends Struct.CollectionTypeSchema {
+  collectionName: 'policy_places';
+  info: {
+    description: 'Staff only. One entry per place a Store Policy value appears. textNow is the exact text there today. textShouldBe may hold a placeholder such as {{policy.returns.labelFee}}; left empty, it is the value itself.';
+    displayName: 'Policy Place';
+    pluralName: 'policy-places';
+    singularName: 'policy-place';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    lastChecked: Schema.Attribute.Date;
+    link: Schema.Attribute.Text;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::policy-place.policy-place'
+    > &
+      Schema.Attribute.Private;
+    matches: Schema.Attribute.Enumeration<
+      ['Yes', 'No', 'To decide', 'Not checked']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'Not checked'>;
+    name: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Unique;
+    notes: Schema.Attribute.Text;
+    publishedAt: Schema.Attribute.DateTime;
+    rule: Schema.Attribute.Enumeration<
+      [
+        'shipping.shipsWorldwide',
+        'shipping.shortText',
+        'shipping.longText',
+        'shipping.processingTime',
+        'shipping.rxProcessingTime',
+        'shipping.orderCutoff',
+        'shipping.contactLensProcessingTime',
+        'freeShipping.country',
+        'freeShipping.minimumOrder',
+        'freeShipping.deliveryTime',
+        'freeShipping.shortText',
+        'freeShipping.exclusions',
+        'returns.days',
+        'returns.contactLensDays',
+        'returns.whoPays',
+        'returns.labelFee',
+        'returns.restockingFee',
+        'returns.labCancellationFee',
+        'returns.defectDays',
+        'returns.refundTime',
+        'returns.nonReturnable',
+        'returns.holidayOrdersFrom',
+        'returns.holidayOrdersTo',
+        'returns.holidayDays',
+        'returns.exchangeTime',
+        'returns.contactLensLateExchangeFee',
+        'payment.methods',
+        'payment.fsaHsa',
+        'contact.email',
+        'contact.phone',
+        'contact.hours',
+        'rewards.pointsForCoupon',
+        'rewards.couponValue',
+        'rewards.couponValidity',
+        'rewards.pointsExpiry',
+        'rewards.dollarsPerPoint',
+        'rewards.couponMinimumOrder',
+        'rewards.pointsActiveAfterDays',
+        'priceMatch.claimDays',
+        'priceMatch.extraPercent',
+        'ezRefill.discountPercent',
+        'warranty.period',
+        'warranty.coverage',
+        'other',
+      ]
+    > &
+      Schema.Attribute.Required;
+    textNow: Schema.Attribute.Text;
+    textShouldBe: Schema.Attribute.Text;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    updates: Schema.Attribute.Enumeration<['By hand', 'Automatic']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'By hand'>;
+  };
+}
+
+export interface ApiPolicyTaskPolicyTask extends Struct.CollectionTypeSchema {
+  collectionName: 'policy_tasks';
+  info: {
+    description: 'Staff only. One place to fix by hand: open the link, replace oldText with newText, tick done and save. Created by the hub.';
+    displayName: 'Policy Task';
+    pluralName: 'policy-tasks';
+    singularName: 'policy-task';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    done: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    doneAt: Schema.Attribute.DateTime;
+    doneBy: Schema.Attribute.String;
+    link: Schema.Attribute.Text;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::policy-task.policy-task'
+    > &
+      Schema.Attribute.Private;
+    newText: Schema.Attribute.Text;
+    note: Schema.Attribute.Text;
+    oldText: Schema.Attribute.Text;
+    place: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::policy-place.policy-place'
+    >;
+    publishedAt: Schema.Attribute.DateTime;
+    reason: Schema.Attribute.Text;
+    rule: Schema.Attribute.String;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiStorePolicyStorePolicy extends Struct.SingleTypeSchema {
   collectionName: 'store_policies';
   info: {
-    description: 'The one place for shipping, returns, payment and contact facts. Pages show a value with a placeholder such as {{policy.returns.labelFee}}. Check that the site admin settings match before publishing.';
+    description: 'The one place for shipping, returns, payment and contact facts. Pages show a value with a placeholder such as {{policy.returns.labelFee}}. Check that the site admin settings match before publishing. Publishing a changed value needs a changeReason (staff only, never public); it is saved in Policy Change and cleared.';
     displayName: 'Store Policy';
     pluralName: 'store-policies';
     singularName: 'store-policy';
@@ -1143,10 +1313,16 @@ export interface ApiStorePolicyStorePolicy extends Struct.SingleTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
+    changeReason: Schema.Attribute.Text &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 500;
+      }>;
     contact: Schema.Attribute.Component<'policy.contact', false>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    ezRefill: Schema.Attribute.Component<'policy.ez-refill', false>;
     freeShipping: Schema.Attribute.Component<'policy.free-shipping', false>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -1163,6 +1339,7 @@ export interface ApiStorePolicyStorePolicy extends Struct.SingleTypeSchema {
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    warranty: Schema.Attribute.Component<'policy.warranty', false>;
   };
 }
 
@@ -1695,6 +1872,9 @@ declare module '@strapi/strapi' {
       'api::pdp-readers-page.pdp-readers-page': ApiPdpReadersPagePdpReadersPage;
       'api::pdp-sunglasses-page.pdp-sunglasses-page': ApiPdpSunglassesPagePdpSunglassesPage;
       'api::plp-page.plp-page': ApiPlpPagePlpPage;
+      'api::policy-change.policy-change': ApiPolicyChangePolicyChange;
+      'api::policy-place.policy-place': ApiPolicyPlacePolicyPlace;
+      'api::policy-task.policy-task': ApiPolicyTaskPolicyTask;
       'api::store-policy.store-policy': ApiStorePolicyStorePolicy;
       'plugin::content-releases.release': PluginContentReleasesRelease;
       'plugin::content-releases.release-action': PluginContentReleasesReleaseAction;

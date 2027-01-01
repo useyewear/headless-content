@@ -6,6 +6,15 @@ Strapi Cloud deploys every push to `main`. The **Deployed** check on a commit tu
 
 Strapi comes with a full featured [Command Line Interface](https://docs.strapi.io/dev-docs/cli) (CLI) which lets you scaffold and manage your project in seconds.
 
+## Policy hub
+
+Store Policy holds each rule once. Publishing a changed value (`src/policy-hub`):
+
+- needs a `changeReason`, and adds who, when, why, old and new value to **Policy Change**;
+- opens a **Policy Task** (link, old text, new text) for every **Policy Place** that shows the value and is updated by hand. Tick `done` and save once the place is changed.
+
+Places are added one by one or with "Add from file" above their list. The three lists are staff only: they have no API routes. Never commit their content here, this repository is public. `npm test` runs the hub on a throwaway database.
+
 ### `develop`
 
 Start your Strapi application with autoReload enabled. [Learn more](https://docs.strapi.io/dev-docs/cli#strapi-develop)
